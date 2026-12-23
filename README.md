@@ -9,7 +9,7 @@ All students, marks, accounts and grade cut-offs are invented. This is not an of
 ## Who made what
 
 - **The app (`app/`)** was built with help from Claude, an AI assistant, so there is something realistic to test.
-- **The tests (`tests/`)** are my work, and Claude reviews them.
+- **The tests (`tests/`)** are written by me with help from Claude.
 - **The approval rules** come from a flaw I found in the first mock-up: the screen showed 11, but the database still had 85, and 85 was approved.
 
 ## Run the app
