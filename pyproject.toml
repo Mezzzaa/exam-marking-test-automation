@@ -1,0 +1,27 @@
+[project]
+name = "exam-marking-test-automation"
+version = "0.1.0"
+description = "UI, API and SQL tests for a small practice exam marking app"
+requires-python = ">=3.12"
+dependencies = [
+    "fastapi>=0.115",
+    "jinja2>=3.1",
+    "python-dotenv>=1.0",
+    "python-multipart>=0.0.18",
+    "uvicorn>=0.32",
+]
+
+[dependency-groups]
+dev = [
+    "pytest>=8.3",
+    "pytest-html>=4.1",
+    "pytest-playwright>=0.7",
+    "ruff>=0.8",
+]
+
+[tool.ruff]
+line-length = 100
+target-version = "py312"
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "B", "UP"]

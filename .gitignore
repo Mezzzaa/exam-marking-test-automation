@@ -1,0 +1,16 @@
+# Secrets
+.env
+
+# Database (the app creates it again every time it starts)
+*.db
+*.db-journal
+
+# Python
+.venv/
+__pycache__/
+.pytest_cache/
+.ruff_cache/
+
+# Test output
+reports/
+test-results/

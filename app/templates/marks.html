@@ -1,0 +1,40 @@
+{% extends "base.html" %}
+{% block title %}Enter marks{% endblock %}
+{% block content %}
+<h1>Enter marks</h1>
+<p>Type a whole number from 0 to 100, then press Save. Approved marks can't be changed.</p>
+{% if message %}<p class="success" role="status">{{ message }}</p>{% endif %}
+{% if error %}<p class="error" role="alert">{{ error }}</p>{% endif %}
+<div class="table-wrap">
+<table>
+  <thead>
+    <tr><th>Student</th><th>Saved mark</th><th>Grade</th><th>Status</th><th>New mark</th></tr>
+  </thead>
+  <tbody>
+  {% for row in rows %}
+    <tr>
+      <th scope="row">{{ row.student }}</th>
+      <td>{{ row.mark if row.mark is not none else "-" }}</td>
+      <td>{{ row.grade or "-" }}</td>
+      <td><span class="badge {{ row.status | lower | replace(' ', '-') }}">{{ row.status }}</span></td>
+      <td>
+      {% if row.status == "Approved" %}
+        Locked
+      {% else %}
+        <form class="mark-form" method="post" action="/marks">
+          <input type="hidden" name="student_id" value="{{ row.student_id }}">
+          <input name="mark" inputmode="numeric" autocomplete="off" aria-label="Mark for {{ row.student }}"
+                 value="{{ typed if error_id == row.student_id else (row.mark if row.mark is not none else '') }}"
+                 data-saved="{{ row.mark if row.mark is not none else '' }}">
+          <button aria-label="Save mark for {{ row.student }}">Save</button>
+          <span class="unsaved" hidden>Not saved yet</span>
+        </form>
+      {% endif %}
+      </td>
+    </tr>
+  {% endfor %}
+  </tbody>
+</table>
+</div>
+<script src="/static/marks.js"></script>
+{% endblock %}
