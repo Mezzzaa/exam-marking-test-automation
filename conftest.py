@@ -10,6 +10,7 @@ from pathlib import Path
 import pytest
 import uvicorn
 from dotenv import load_dotenv
+from playwright.sync_api import Page, expect
 
 from app.database import reset_database
 from app.main import create_app
@@ -55,3 +56,14 @@ def fresh_data(base_url: str, database: Path) -> None:
 def marker_password() -> str:
     """The marker's password from .env, so it isn't written in the tests."""
     return os.environ["MARKER_PASSWORD"]
+
+
+@pytest.fixture
+def marker_page(page: Page, marker_password: str) -> Page:
+    """A page where the marker is already logged in."""
+    page.goto("/login")
+    page.get_by_label("Username").fill("marker")
+    page.get_by_label("Password").fill(marker_password)
+    page.get_by_role("button", name="Log in").click()
+    expect(page.get_by_role("heading", name="Enter marks")).to_be_visible()
+    return page
