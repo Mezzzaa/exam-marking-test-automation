@@ -1,6 +1,6 @@
-# Test plan
+# Test cases
 
-Each step is one branch and one pull request. Finish a step before starting the next.
+17 test cases, automated as 41 tests, because some run once for each value. They are grouped by the order they were built, one pull request per step.
 
 ## Step 1: First UI tests
 
