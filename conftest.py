@@ -10,7 +10,7 @@ from pathlib import Path
 import pytest
 import uvicorn
 from dotenv import load_dotenv
-from playwright.sync_api import Page, expect
+from playwright.sync_api import APIRequestContext, Page, Playwright, expect
 
 from app.database import reset_database
 from app.main import create_app
@@ -67,3 +67,21 @@ def marker_page(page: Page, marker_password: str) -> Page:
     page.get_by_role("button", name="Log in").click()
     expect(page.get_by_role("heading", name="Enter marks")).to_be_visible()
     return page
+
+
+@pytest.fixture
+def marker_api(
+    playwright: Playwright, base_url: str, marker_password: str
+) -> Iterator[APIRequestContext]:
+    """An API client that is already logged in as marker. No browser is opened."""
+    login = playwright.request.new_context(base_url=base_url)
+    response = login.post("/api/login", data={"username": "marker", "password": marker_password})
+    expect(response).to_be_ok()
+    token = response.json()["token"]
+    login.dispose()
+
+    api = playwright.request.new_context(
+        base_url=base_url, extra_http_headers={"Authorization": f"Bearer {token}"}
+    )
+    yield api
+    api.dispose()
