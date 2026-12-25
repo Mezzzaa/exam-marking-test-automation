@@ -1,14 +1,8 @@
-import sqlite3
-from contextlib import closing
 from pathlib import Path
 
 from playwright.sync_api import Page, expect
 
-
-def run_sql(database: Path, sql: str) -> list[tuple]:
-    """Run a SELECT on the test database and return all the rows."""
-    with closing(sqlite3.connect(database)) as connection:
-        return connection.execute(sql).fetchall()
+from tests.helpers import run_sql
 
 
 def save_85_for_student_a(marker_page: Page) -> None:
