@@ -1,8 +1,14 @@
 # Exam Marking Test Automation
 
+[![Tests](https://github.com/Mezzzaa/exam-marking-test-automation/actions/workflows/tests.yml/badge.svg)](https://github.com/Mezzzaa/exam-marking-test-automation/actions/workflows/tests.yml)
+
 UI, API and SQL tests for a small exam marking app that runs on your own computer.
 
-> **Work in progress.** The app is ready. The tests are being added step by step, see the [test plan](docs/TEST_PLAN.md).
+The tests check the same rule in up to three places: the web page, the API and the database. A page can show one mark while the database holds another, so the page alone is not enough.
+
+| Marker | Supervisor |
+| --- | --- |
+| ![Marker page: 85 is saved, 11 is typed and marked "Not saved yet"](docs/images/marker-page.png) | ![Approval page: the button says "Approve 85 for Student A"](docs/images/approval-page.png) |
 
 All students, marks, accounts and grade cut-offs are invented. This is not an official marking system.
 
@@ -31,6 +37,28 @@ You need [uv](https://docs.astral.sh/uv/).
 | `supervisor` | `supervisor-demo-pass` | Approve marks |
 
 The data goes back to the start each time the app starts. The API page is at <http://127.0.0.1:8000/docs>.
+
+## Run the tests
+
+You don't need to start the app first. The tests start it on a free port with their own database, and reset the data before every test.
+
+```bash
+uv run playwright install chromium
+uv run pytest
+```
+
+To watch the browser: `uv run pytest --headed --slowmo 500`
+
+| File | What it checks |
+| --- | --- |
+| `tests/test_login.py` | Login and a wrong password |
+| `tests/test_marks.py` | Saving a mark on the page |
+| `tests/test_database.py` | The saved mark and its history, with SQL |
+| `tests/test_api_marks.py` | Mark limits and every grade cut-off, with the API |
+| `tests/test_roles.py` | What each role is not allowed to do |
+| `tests/test_approval_rules.py` | The approval rules, with two users logged in at once |
+
+The [test plan](docs/TEST_PLAN.md) lists every test with its expected result. Ruff and all the tests run on GitHub Actions for every pull request.
 
 ## The rules
 
