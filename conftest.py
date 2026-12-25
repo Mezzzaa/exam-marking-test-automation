@@ -4,13 +4,13 @@ import os
 import socket
 import threading
 import time
-from collections.abc import Iterator
+from collections.abc import Callable, Iterator
 from pathlib import Path
 
 import pytest
 import uvicorn
 from dotenv import load_dotenv
-from playwright.sync_api import APIRequestContext, Page, Playwright, expect
+from playwright.sync_api import APIRequestContext, BrowserContext, Page, Playwright, expect
 
 from app.database import reset_database
 from app.main import create_app
@@ -67,12 +67,30 @@ def supervisor_password() -> str:
 @pytest.fixture
 def marker_page(page: Page, marker_password: str) -> Page:
     """A page where the marker is already logged in."""
-    page.goto("/login")
-    page.get_by_label("Username").fill("marker")
-    page.get_by_label("Password").fill(marker_password)
-    page.get_by_role("button", name="Log in").click()
+    log_in(page, "marker", marker_password)
     expect(page.get_by_role("heading", name="Enter marks")).to_be_visible()
     return page
+
+
+@pytest.fixture
+def supervisor_page(new_context: Callable[..., BrowserContext], supervisor_password: str) -> Page:
+    """A page where the supervisor is logged in.
+
+    It has its own browser context, like an incognito window, so the marker
+    and the supervisor can be logged in at the same time.
+    """
+    page = new_context().new_page()
+    log_in(page, "supervisor", supervisor_password)
+    expect(page.get_by_role("heading", name="Approve marks")).to_be_visible()
+    return page
+
+
+def log_in(page: Page, username: str, password: str) -> None:
+    """Fill in the login page and submit it."""
+    page.goto("/login")
+    page.get_by_label("Username").fill(username)
+    page.get_by_label("Password").fill(password)
+    page.get_by_role("button", name="Log in").click()
 
 
 @pytest.fixture
