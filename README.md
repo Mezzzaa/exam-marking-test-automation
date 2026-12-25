@@ -15,7 +15,7 @@ All students, marks, accounts and grade cut-offs are invented. This is not an of
 ## Who made what
 
 - **The app (`app/`)** was built with help from Claude, an AI assistant, so there is something realistic to test.
-- **The tests (`tests/`)** are written by me with help from Claude.
+- **The tests (`tests/`)** were built with AI assistance (Claude). I ran, checked and merged each step.
 - **The approval rules** come from a flaw I found in the first mock-up: the screen showed 11, but the database still had 85, and 85 was approved.
 
 ## Run the app
@@ -58,7 +58,7 @@ To watch the browser: `uv run pytest --headed --slowmo 500`
 | `tests/test_roles.py` | What each role is not allowed to do |
 | `tests/test_approval_rules.py` | The approval rules, with two users logged in at once |
 
-The [test plan](docs/TEST_PLAN.md) lists every test with its expected result. Ruff and all the tests run on GitHub Actions for every pull request.
+The [test cases](docs/TEST_CASES.md) list every check with its expected result. Ruff and all the tests run on GitHub Actions for every pull request.
 
 ## The rules
 
