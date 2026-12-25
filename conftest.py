@@ -58,6 +58,12 @@ def marker_password() -> str:
     return os.environ["MARKER_PASSWORD"]
 
 
+@pytest.fixture(scope="session")
+def supervisor_password() -> str:
+    """The supervisor's password from .env."""
+    return os.environ["SUPERVISOR_PASSWORD"]
+
+
 @pytest.fixture
 def marker_page(page: Page, marker_password: str) -> Page:
     """A page where the marker is already logged in."""
@@ -70,18 +76,44 @@ def marker_page(page: Page, marker_password: str) -> Page:
 
 
 @pytest.fixture
+def anonymous_api(playwright: Playwright, base_url: str) -> Iterator[APIRequestContext]:
+    """An API client that is not logged in."""
+    api = playwright.request.new_context(base_url=base_url)
+    yield api
+    api.dispose()
+
+
+@pytest.fixture
 def marker_api(
-    playwright: Playwright, base_url: str, marker_password: str
+    playwright: Playwright, base_url: str, anonymous_api: APIRequestContext, marker_password: str
 ) -> Iterator[APIRequestContext]:
     """An API client that is already logged in as marker. No browser is opened."""
-    login = playwright.request.new_context(base_url=base_url)
-    response = login.post("/api/login", data={"username": "marker", "password": marker_password})
-    expect(response).to_be_ok()
-    token = response.json()["token"]
-    login.dispose()
-
+    token = get_token(anonymous_api, "marker", marker_password)
     api = playwright.request.new_context(
         base_url=base_url, extra_http_headers={"Authorization": f"Bearer {token}"}
     )
     yield api
     api.dispose()
+
+
+@pytest.fixture
+def supervisor_api(
+    playwright: Playwright,
+    base_url: str,
+    anonymous_api: APIRequestContext,
+    supervisor_password: str,
+) -> Iterator[APIRequestContext]:
+    """An API client that is already logged in as supervisor."""
+    token = get_token(anonymous_api, "supervisor", supervisor_password)
+    api = playwright.request.new_context(
+        base_url=base_url, extra_http_headers={"Authorization": f"Bearer {token}"}
+    )
+    yield api
+    api.dispose()
+
+
+def get_token(api: APIRequestContext, username: str, password: str) -> str:
+    """Log in with the API and return the token."""
+    response = api.post("/api/login", data={"username": username, "password": password})
+    expect(response).to_be_ok()
+    return response.json()["token"]
