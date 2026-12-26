@@ -1,6 +1,6 @@
 # Test cases
 
-17 test cases, automated as 41 tests, because some run once for each value.
+18 test cases, automated as 42 tests, because some run once for each value.
 
 Each test case has manual steps, so anyone can check it by hand, and the name of the automated test that does the same check. Pass or fail is not written here, because it can change on every run. The latest results are on [GitHub Actions](https://github.com/Mezzzaa/exam-marking-test-automation/actions).
 
@@ -14,13 +14,14 @@ Each test case has manual steps, so anyone can check it by hand, and the name of
 
 ## Login and saving a mark
 
-Automated in [test_login.py](../tests/test_login.py) and [test_marks.py](../tests/test_marks.py).
+Automated in [test_login.py](../tests/test_login.py) and [test_marks.py](../tests/test_marks.py). UI-04 comes from a bug I found with exploratory testing.
 
 | ID | Test case | Manual steps | Expected result | Automated test |
 | --- | --- | --- | --- | --- |
 | UI-01 | Marker can log in | 1. Open the login page<br>2. Log in as marker | The "Enter marks" page opens | `test_marker_can_log_in` |
 | UI-02 | Wrong password | 1. Open the login page<br>2. Type `marker` and a wrong password<br>3. Click Log in | "Wrong username or password." | `test_wrong_password_shows_error` |
 | UI-03 | Save a mark | 1. Log in as marker<br>2. Type 85 for Student A<br>3. Click Save | Saved mark 85, grade A, status Saved | `test_marker_can_save_a_mark` |
+| UI-04 | Saving one mark keeps the other typed marks | 1. Log in as marker<br>2. Type 70 for Student D, but don't save<br>3. Type 85 for Student A<br>4. Click Save for Student A | Student A is saved. Student D still shows 70 and "Not saved yet" | `test_saving_one_mark_keeps_other_typed_marks` |
 
 ## Database
 
