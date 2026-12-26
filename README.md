@@ -52,7 +52,7 @@ To watch the browser: `uv run pytest --headed --slowmo 500`
 | File | What it checks |
 | --- | --- |
 | `tests/test_login.py` | Login and a wrong password |
-| `tests/test_marks.py` | Saving a mark on the page |
+| `tests/test_marks.py` | Saving a mark, and keeping other typed marks |
 | `tests/test_database.py` | The saved mark and its history, with SQL |
 | `tests/test_api_marks.py` | Mark limits and every grade cut-off, with the API |
 | `tests/test_roles.py` | What each role is not allowed to do |
